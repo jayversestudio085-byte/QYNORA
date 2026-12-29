@@ -3,80 +3,131 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QYNORA AI Team</title>
 <style>
-body{background:#090b18;color:white;font-family:Arial;text-align:center;padding:20px}
-h1{color:#b69cff;font-size:42px}
-.card{background:#191a32;padding:20px;border-radius:18px;margin:15px auto;max-width:500px}
-input{width:90%;padding:14px;border-radius:10px;border:0;margin:10px}
-button{background:#895cf6;color:white;padding:13px 24px;border:0;border-radius:10px}
-#answer{white-space:pre-wrap;text-align:left;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(135deg,#17102e,#202c58,#411b50);
+ min-height:100vh;
+}
+header{text-align:center;padding:20px}
+.logo{
+ font-size:42px;font-weight:bold;
+ background:linear-gradient(90deg,#c084fc,#67e8f9,#f0abfc);
+ color:transparent;background-clip:text;
+}
+.subtitle{color:#d8c9f5}
+.container{max-width:650px;margin:auto}
+h2{text-align:center}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:13px;
+}
+.agent{
+ padding:20px 10px;border-radius:17px;
+ color:white;border:1px solid #ffffff35;
+ text-align:center;cursor:pointer;
+ background:linear-gradient(135deg,#7438bb,#315caa);
+}
+.agent:nth-child(2){background:linear-gradient(135deg,#185b9e,#683fc1)}
+.agent:nth-child(3){background:linear-gradient(135deg,#087c83,#3055ae)}
+.agent:nth-child(4){background:linear-gradient(135deg,#b13c85,#7135b6)}
+.agent:nth-child(5){background:linear-gradient(135deg,#b66a34,#7a3998)}
+.agent:nth-child(6){background:linear-gradient(135deg,#563bc1,#246aab)}
+.agent.active{outline:3px solid white}
+.agent span{font-size:30px}
+.agent h3{font-size:15px}
+.card{
+ margin-top:22px;padding:20px;border-radius:18px;
+ background:#ffffff13;border:1px solid #ffffff30;
+}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:0;margin:12px 0;background:#ffffffed;
+}
+button{
+ padding:13px 20px;border:0;border-radius:10px;
+ background:linear-gradient(90deg,#9333ea,#2563eb);
+ color:white;font-weight:bold;cursor:pointer;
+}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;color:#c9b9e7}
 </style>
 </head>
 <body>
-<h1>✦ QYNORA</h1>
-<p>Your Personal AI Team</p>
+<header>
+<div class="logo">✦ QYNORA</div>
+<p class="subtitle">YOUR PERSONAL AI TEAM</p>
+</header>
 
-<div class="card">
-<h2>🤖 Meet Your AI Team</h2>
-<p>🧠 AI Manager</p>
-<p>🔎 AI Researcher</p>
-<p>💻 AI Developer</p>
-<p>🎨 AI Designer</p>
-<p>✍️ AI Writer</p>
-<p>🤝 AI Assistant</p>
+<main class="container">
+<h2>🌈 Meet Your AI Team</h2>
+<div class="grid" id="agents">
+<div class="agent active" data-index="0"><span>🧠</span><h3>AI Manager</h3></div>
+<div class="agent" data-index="1"><span>🔎</span><h3>AI Researcher</h3></div>
+<div class="agent" data-index="2"><span>💻</span><h3>AI Developer</h3></div>
+<div class="agent" data-index="3"><span>🎨</span><h3>AI Designer</h3></div>
+<div class="agent" data-index="4"><span>✍️</span><h3>AI Writer</h3></div>
+<div class="agent" data-index="5"><span>🤝</span><h3>AI Assistant</h3></div>
 </div>
 
 <div class="card">
 <h2>💬 QYNORA AI Chat</h2>
- 
-<select id="agent" style="width:95%;padding:13px;border-radius:10px;margin:10px">
-  <option value="You are QYNORA AI Manager. Plan tasks and coordinate the team.">🧠 AI Manager</option>
-  <option value="You are QYNORA AI Researcher. Explain research and gather useful information.">🔎 AI Researcher</option>
-  <option value="You are QYNORA AI Developer. Help with coding and programming.">💻 AI Developer</option>
-  <option value="You are QYNORA AI Designer. Help with UI, graphics and design ideas.">🎨 AI Designer</option>
-  <option value="You are QYNORA AI Writer. Create high quality writing and content.">✍️ AI Writer</option>
-  <option value="You are QYNORA AI Assistant. Help with everyday tasks.">🤝 AI Assistant</option>
-</select>
-
-<input id="question" placeholder="Ask QYNORA anything...">
-<br>
-<button id="send" onclick="ask()">Send Message</button>
-<p id="answer">Hello! I am QYNORA AI.</p>
+<p id="selected">Selected: AI Manager</p>
+<input id="question" placeholder="Ask your AI teammate...">
+<button id="send" onclick="ask()">Send Message ➤</button>
+<p id="answer">Welcome to QYNORA! Choose an AI teammate.</p>
 </div>
+</main>
+<footer>Powered by QYNORA AI Team © 2026</footer>
 
 <script>
-const API_URL = "workers.dev
+const API_URL="https://YOUR-ACTUAL-WORKER-URL.workers.dev";
 
-qynora-ai.jayversestudio085.workers.dev";
+const agents=[
+"You are QYNORA AI Manager. Plan and coordinate tasks.",
+"You are QYNORA AI Researcher. Help with research and explanations.",
+"You are QYNORA AI Developer. Help with programming and coding.",
+"You are QYNORA AI Designer. Help with creative design.",
+"You are QYNORA AI Writer. Create excellent written content.",
+"You are QYNORA AI Assistant. Help with daily tasks."
+];
+
+let selected=0;
+
+document.querySelectorAll(".agent").forEach(card=>{
+ card.addEventListener("click",()=>{
+  selected=Number(card.dataset.index);
+  document.querySelectorAll(".agent").forEach(a=>a.classList.remove("active"));
+  card.classList.add("active");
+  document.getElementById("selected").textContent=
+   "Selected: "+card.querySelector("h3").textContent;
+ });
+});
 
 async function ask(){
- const input=document.getElementById("question");
+ const q=document.getElementById("question").value.trim();
  const answer=document.getElementById("answer");
  const button=document.getElementById("send");
- const userMessage=input.value.trim();
-const agent=document.getElementById("agent").value;
-const message=agent+"\nUser request: "+userMessage;
-
- if(!message)return;
+ if(!q)return;
 
  button.disabled=true;
  answer.textContent="QYNORA is thinking...";
 
  try{
-  const response=await fetch(API_URL,{
+  const r=await fetch(API_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message})
+   body:JSON.stringify({message:agents[selected]+"\nUser: "+q})
   });
-
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error || "Request failed");
-
-  answer.textContent=data.reply || "No reply received.";
- }catch(error){
-  answer.textContent="Connection error: "+error.message;
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||"Request failed");
+  answer.textContent=data.reply||"No response received.";
+ }catch(e){
+  answer.textContent="Error: "+e.message;
  }finally{
   button.disabled=false;
  }
