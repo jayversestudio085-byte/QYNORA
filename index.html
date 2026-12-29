@@ -30,6 +30,16 @@ button{background:#895cf6;color:white;padding:13px 24px;border:0;border-radius:1
 
 <div class="card">
 <h2>💬 QYNORA AI Chat</h2>
+ 
+<select id="agent" style="width:95%;padding:13px;border-radius:10px;margin:10px">
+  <option value="You are QYNORA AI Manager. Plan tasks and coordinate the team.">🧠 AI Manager</option>
+  <option value="You are QYNORA AI Researcher. Explain research and gather useful information.">🔎 AI Researcher</option>
+  <option value="You are QYNORA AI Developer. Help with coding and programming.">💻 AI Developer</option>
+  <option value="You are QYNORA AI Designer. Help with UI, graphics and design ideas.">🎨 AI Designer</option>
+  <option value="You are QYNORA AI Writer. Create high quality writing and content.">✍️ AI Writer</option>
+  <option value="You are QYNORA AI Assistant. Help with everyday tasks.">🤝 AI Assistant</option>
+</select>
+
 <input id="question" placeholder="Ask QYNORA anything...">
 <br>
 <button id="send" onclick="ask()">Send Message</button>
@@ -45,7 +55,9 @@ async function ask(){
  const input=document.getElementById("question");
  const answer=document.getElementById("answer");
  const button=document.getElementById("send");
- const message=input.value.trim();
+ const userMessage=input.value.trim();
+const agent=document.getElementById("agent").value;
+const message=agent+"\nUser request: "+userMessage;
 
  if(!message)return;
 
