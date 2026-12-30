@@ -3,135 +3,220 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QYNORA AI Team</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:20px;
- font-family:Arial,sans-serif;color:white;
- background:linear-gradient(135deg,#17102e,#202c58,#411b50);
- min-height:100vh;
-}
-header{text-align:center;padding:20px}
-.logo{
- font-size:42px;font-weight:bold;
- background:linear-gradient(90deg,#c084fc,#67e8f9,#f0abfc);
- color:transparent;background-clip:text;
-}
+body{margin:0;padding:18px;font-family:Arial;color:white;background:linear-gradient(135deg,#07172d,#202c58,#411b50);min-height:100vh}
+header{text-align:center;padding:15px}
+.logo{font-size:38px;font-weight:bold;background:linear-gradient(90deg,#08c4fc,#67e8f9,#f0abfc);background-clip:text;color:transparent}
 .subtitle{color:#d8c9f5}
-.container{max-width:650px;margin:auto}
+.container{max-width:700px;margin:auto}
 h2{text-align:center}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:13px;
-}
-.agent{
- padding:20px 10px;border-radius:17px;
- color:white;border:1px solid #ffffff35;
- text-align:center;cursor:pointer;
- background:linear-gradient(135deg,#7438bb,#315caa);
-}
-.agent:nth-child(2){background:linear-gradient(135deg,#185b9e,#683fc1)}
-.agent:nth-child(3){background:linear-gradient(135deg,#087c83,#3055ae)}
-.agent:nth-child(4){background:linear-gradient(135deg,#b13c85,#7135b6)}
-.agent:nth-child(5){background:linear-gradient(135deg,#b66a34,#7a3998)}
-.agent:nth-child(6){background:linear-gradient(135deg,#563bc1,#246aab)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.agent{padding:16px 8px;border-radius:14px;color:white;border:1px solid #ffffff35;text-align:center;cursor:pointer;background:linear-gradient(135deg,#7438bb,#315caa)}
 .agent.active{outline:3px solid white}
-.agent span{font-size:30px}
-.agent h3{font-size:15px}
-.card{
- margin-top:22px;padding:20px;border-radius:18px;
- background:#ffffff13;border:1px solid #ffffff30;
-}
-input{
- width:100%;padding:14px;border-radius:10px;
- border:0;margin:12px 0;background:#ffffffed;
-}
-button{
- padding:13px 20px;border:0;border-radius:10px;
- background:linear-gradient(90deg,#9333ea,#2563eb);
- color:white;font-weight:bold;cursor:pointer;
-}
-#answer{white-space:pre-wrap;overflow-wrap:anywhere}
+.card{margin-top:18px;padding:18px;border-radius:16px;background:#ffffff13;border:1px solid #ffffff30}
+input{width:100%;padding:14px;border:0;border-radius:10px;margin:10px 0}
+button{padding:12px 17px;border:0;border-radius:10px;background:linear-gradient(90deg,#9333ea,#2563eb);color:white;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.5}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.history-item{background:#ffffff20;padding:10px;border-radius:9px;margin:7px 0;display:flex;justify-content:space-between;gap:5px}
+.history-item button{margin:0}
 footer{text-align:center;padding:25px;color:#c9b9e7}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">✦ QYNORA</div>
+<div class="logo">QYNORA</div>
 <p class="subtitle">YOUR PERSONAL AI TEAM</p>
 </header>
 
 <main class="container">
-<h2>🌈 Meet Your AI Team</h2>
-<div class="grid" id="agents">
-<div class="agent active" data-index="0"><span>🧠</span><h3>AI Manager</h3></div>
-<div class="agent" data-index="1"><span>🔎</span><h3>AI Researcher</h3></div>
-<div class="agent" data-index="2"><span>💻</span><h3>AI Developer</h3></div>
-<div class="agent" data-index="3"><span>🎨</span><h3>AI Designer</h3></div>
-<div class="agent" data-index="4"><span>✍️</span><h3>AI Writer</h3></div>
-<div class="agent" data-index="5"><span>🤝</span><h3>AI Assistant</h3></div>
-</div>
+<h2>🚀 Meet Your AI Team</h2>
+<div class="grid" id="agents"></div>
 
 <div class="card">
 <h2>💬 QYNORA AI Chat</h2>
 <p id="selected">Selected: AI Manager</p>
 <input id="question" placeholder="Ask your AI teammate...">
-<button id="send" onclick="ask()">Send Message ➤</button>
-<p id="answer">Welcome to QYNORA! Choose an AI teammate.</p>
+<button id="send" onclick="ask()">Send Message</button>
+<button onclick="newChat()">＋ New Chat</button>
+<p id="status">Ready</p>
+<div id="answer">Welcome to QYNORA! Choose an AI teammate.</div>
+</div>
+
+<div class="card">
+<h2>☁️ Cloud Chat History</h2>
+<button onclick="loadHistory()">Refresh History</button>
+<div id="history">Loading chats...</div>
 </div>
 </main>
 <footer>Powered by QYNORA AI Team © 2026</footer>
 
 <script>
+// Replace this with your REAL Cloudflare Worker URL
 const API_URL="https://YOUR-ACTUAL-WORKER-URL.workers.dev";
 
 const agents=[
+"🤖 AI Manager",
+"🔎 AI Researcher",
+"💻 AI Developer",
+"🎨 AI Designer",
+"✍️ AI Writer",
+"🤝 AI Assistant"
+];
+
+const prompts=[
 "You are QYNORA AI Manager. Plan and coordinate tasks.",
 "You are QYNORA AI Researcher. Help with research and explanations.",
 "You are QYNORA AI Developer. Help with programming and coding.",
 "You are QYNORA AI Designer. Help with creative design.",
 "You are QYNORA AI Writer. Create excellent written content.",
-"You are QYNORA AI Assistant. Help with daily tasks."
+"You are QYNORA AI Assistant. Help the user with everyday tasks."
 ];
 
 let selected=0;
+let chatId="";
+let messages=[];
 
-document.querySelectorAll(".agent").forEach(card=>{
- card.addEventListener("click",()=>{
-  selected=Number(card.dataset.index);
-  document.querySelectorAll(".agent").forEach(a=>a.classList.remove("active"));
-  card.classList.add("active");
-  document.getElementById("selected").textContent=
-   "Selected: "+card.querySelector("h3").textContent;
- });
+// This ID identifies this browser installation.
+// Cloud chat data is stored on the Worker.
+let userId=localStorage.getItem("qynora_user_id");
+if(!userId){
+ userId="user-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+ localStorage.setItem("qynora_user_id",userId);
+}
+
+const agentsBox=document.getElementById("agents");
+agents.forEach((name,i)=>{
+ const b=document.createElement("button");
+ b.className="agent"+(i===0?" active":"");
+ b.textContent=name;
+ b.onclick=()=>{
+  selected=i;
+  document.querySelectorAll(".agent").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("selected").textContent="Selected: "+name;
+ };
+ agentsBox.appendChild(b);
 });
 
+function newChat(){
+ chatId="chat-"+Date.now();
+ messages=[];
+ document.getElementById("answer").textContent="New chat started!";
+ document.getElementById("question").value="";
+}
+
+async function api(data){
+ const r=await fetch(API_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({...data,userId})
+ });
+ const result=await r.json();
+ if(!r.ok)throw new Error(result.error||"Server error");
+ return result;
+}
+
+async function saveChat(){
+ if(!chatId||!messages.length)return;
+ await api({action:"save",chatId,messages});
+}
+
 async function ask(){
- const q=document.getElementById("question").value.trim();
- const answer=document.getElementById("answer");
- const button=document.getElementById("send");
+ const input=document.getElementById("question");
+ const q=input.value.trim();
  if(!q)return;
 
- button.disabled=true;
- answer.textContent="QYNORA is thinking...";
+ if(!chatId)newChat();
+
+ const send=document.getElementById("send");
+ const answer=document.getElementById("answer");
+ const status=document.getElementById("status");
+
+ send.disabled=true;
+ status.textContent="AI is thinking...";
+ messages.push({role:"user",text:q});
+ answer.textContent=messages.map(m=>m.role+": "+m.text).join("\n\n");
+ input.value="";
 
  try{
-  const r=await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:agents[selected]+"\nUser: "+q})
+  const result=await api({
+   message:prompts[selected]+"\nUser: "+q
   });
-  const data=await r.json();
-  if(!r.ok)throw new Error(data.error||"Request failed");
-  answer.textContent=data.reply||"No response received.";
+
+  if(!result.reply)throw new Error(result.error||"No AI reply");
+  messages.push({role:"assistant",text:result.reply});
+  answer.textContent=messages.map(m=>m.role+": "+m.text).join("\n\n");
+  await saveChat();
+  status.textContent="☁️ Saved to Cloud";
+  await loadHistory();
  }catch(e){
-  answer.textContent="Error: "+e.message;
- }finally{
-  button.disabled=false;
+  status.textContent="Error: "+e.message;
+  messages.pop();
+  input.value=q;
+ }
+ send.disabled=false;
+}
+
+async function loadHistory(){
+ const box=document.getElementById("history");
+ box.textContent="Loading...";
+ try{
+  const result=await api({action:"list"});
+  box.innerHTML="";
+  if(!result.chats||!result.chats.length){
+   box.textContent="No saved chats yet.";
+   return;
+  }
+
+  result.chats.forEach(chat=>{
+   const row=document.createElement("div");
+   row.className="history-item";
+
+   const open=document.createElement("button");
+   open.textContent="Open "+chat.chatId;
+   open.onclick=()=>openChat(chat.chatId);
+
+   const del=document.createElement("button");
+   del.textContent="Delete";
+   del.onclick=()=>deleteChat(chat.chatId);
+
+   row.append(open,del);
+   box.appendChild(row);
+  });
+ }catch(e){
+  box.textContent="Could not load: "+e.message;
  }
 }
+
+async function openChat(id){
+ try{
+  const result=await api({action:"load",chatId:id});
+  if(!result.chat){
+   alert("Chat not found");
+   return;
+  }
+  chatId=id;
+  messages=result.chat.messages||[];
+  document.getElementById("answer").textContent=
+   messages.map(m=>m.role+": "+m.text).join("\n\n");
+  document.getElementById("status").textContent="☁️ Cloud chat loaded";
+ }catch(e){alert(e.message);}
+}
+
+async function deleteChat(id){
+ if(!confirm("Delete this chat?"))return;
+ try{
+  await api({action:"delete",chatId:id});
+  if(chatId===id)newChat();
+  await loadHistory();
+ }catch(e){alert(e.message);}
+}
+
+loadHistory();
 </script>
 </body>
 </html>
